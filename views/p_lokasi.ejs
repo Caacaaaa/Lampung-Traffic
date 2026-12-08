@@ -1,0 +1,15 @@
+<%- include('p_head',{title:'Lokasi'}) %>
+<div class="page-head"><div><h1>Lokasi Jalan</h1><p>Kelola titik lokasi pengamatan lalu lintas. Lokasi yang sudah memiliki observasi tidak dapat dihapus.</p></div></div>
+<div class="card mb-4"><div class="card-h"><h2>Tambah lokasi</h2></div><form method="post" class="card-b needs-validation" novalidate><div class="row g-3 align-items-end">
+ <div class="col-md-4"><label class="form-label" for="n">Nama lokasi</label><input id="n" name="name" class="form-control" placeholder="Contoh: Simpang Tugu Adipura" required><div class="invalid-feedback">Nama lokasi wajib diisi.</div></div>
+ <div class="col-md-2"><label class="form-label" for="c">Cluster</label><input id="c" name="cluster" class="form-control" placeholder="Pusat Kota"></div>
+ <div class="col-6 col-md-2"><label class="form-label" for="la">Latitude</label><input id="la" name="lat" class="form-control" placeholder="-5.4295" inputmode="decimal" required></div>
+ <div class="col-6 col-md-2"><label class="form-label" for="ln">Longitude</label><input id="ln" name="lng" class="form-control" placeholder="105.2610" inputmode="decimal" required></div>
+ <div class="col-md-2"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>Tambah</button></div></div></form></div>
+<div class="card"><div class="card-h"><div><h2>Daftar lokasi</h2><div class="sub"><%= rows.length %> lokasi</div></div></div>
+ <% if(!rows.length){ %><div class="empty"><i class="bi bi-pin-map"></i><b>Belum ada lokasi</b>Tambahkan lokasi pertama menggunakan form di atas.</div><% } else { %>
+ <div class="table-wrap"><table class="table table-modern table-hover"><thead><tr><th>Lokasi</th><th>Cluster</th><th>Koordinat</th><th>Titik rawan</th><th></th></tr></thead><tbody><% rows.forEach(l=>{ %><tr>
+  <td><b><%= l.name %></b><% if(l.demo){ %> <span class="pill pill-demo ms-1">DEMO</span><% } %></td><td><%= l.cluster||'–' %></td><td class="mono text-nowrap"><%= l.lat %>, <%= l.lng %></td><td><% if(l.published){ %><span class="pill pill-pub">Dipublikasi</span><% } else { %><span class="text-secondary">–</span><% } %></td>
+  <td class="text-end"><form method="post" action="/panel/lokasi/<%= l.id %>/hapus" data-confirm="Hapus lokasi &quot;<%= l.name %>&quot;?"><button class="btn btn-sm btn-outline-danger" aria-label="Hapus lokasi"><i class="bi bi-trash"></i></button></form></td></tr><% }) %></tbody></table></div><% } %>
+ <div class="card-b py-2 small text-secondary border-top"><i class="bi bi-info-circle me-1"></i>Koordinat lokasi bersifat perkiraan; sesuaikan dengan titik penelitian yang valid.</div></div>
+<%- include('_foot') %>

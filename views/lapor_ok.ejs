@@ -1,0 +1,9 @@
+<%- include('_head',{title:'Laporan Terkirim'}) %>
+<div class="row justify-content-center"><div class="col-lg-7 col-xl-6">
+ <div class="text-center mb-4"><div class="kpi-ic green mx-auto mb-3" style="width:64px;height:64px;font-size:2rem;border-radius:50%"><i class="bi bi-check2-circle"></i></div><h1 class="h3">Laporan berhasil dikirim</h1><p class="text-secondary mb-0">Terima kasih. Laporan Anda akan diperiksa petugas sebelum ditampilkan ke publik.</p></div>
+ <div class="card"><div class="card-b d-grid gap-3">
+  <div><div class="form-label">Kode laporan Anda</div><div class="code-box code-big"><code id="cCode"><%= code %></code><button type="button" class="btn btn-sm btn-outline-secondary" data-copy="#cCode"><i class="bi bi-copy"></i> Salin</button></div>
+   <div class="small text-secondary mt-2"><i class="bi bi-info-circle me-1"></i>Cukup simpan 6 angka ini untuk mengecek status laporan kapan saja.</div></div>
+  <div class="d-flex flex-wrap gap-2 pt-1"><a class="btn btn-primary" href="/status?kode=<%= code %>"><i class="bi bi-search me-1"></i>Cek Status Sekarang</a><a class="btn btn-outline-secondary" href="/lapor">Buat laporan lain</a><a class="btn btn-outline-secondary" href="/">Beranda</a></div>
+ </div></div></div></div>
+<%- include('_foot') %>

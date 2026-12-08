@@ -1,0 +1,58 @@
+<%- include('_head',{title:'Login'}) %>
+<section class="auth-form">
+ <div class="auth-card">
+  <div class="auth-topline">
+   <a href="/" class="auth-brand" aria-label="LAMPUNG TRAFFIC - kembali ke beranda"><span class="brand-mark"><img src="/lampung-traffic-mark.png" alt="" /></span><span>LAMPUNG TRAFFIC<small>SMART TRAFFIC MONITORING</small></span></a>
+   <a href="/" class="auth-back"><i class="bi bi-arrow-left"></i><span>Situs publik</span></a>
+  </div>
+  <div class="auth-form-content">
+   <div class="auth-kicker"><span class="auth-kicker-dot"></span> PORTAL PETUGAS</div>
+   <h1 class="auth-title">Selamat datang kembali</h1>
+   <p class="auth-subtitle">Masuk untuk melanjutkan pengelolaan pemantauan lalu lintas.</p>
+   <% if(err){ %><div class="alert alert-danger" role="alert"><i class="bi bi-x-circle"></i><div><%= err %></div></div><% } %>
+   <form method="post" class="d-grid gap-3 needs-validation auth-login-form" novalidate>
+    <div><label class="form-label" for="username">Username</label><div class="input-icon"><i class="bi bi-person"></i><input id="username" name="username" class="form-control" placeholder="Masukkan username" required autocomplete="username" autofocus></div></div>
+    <div><label class="form-label" for="password">Password</label><div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span><input id="password" type="password" name="password" class="form-control" placeholder="Masukkan password" required autocomplete="current-password"><button class="btn btn-outline-secondary" type="button" data-pw="#password" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button></div></div>
+    <button class="btn btn-primary btn-lg auth-submit">Masuk ke Sistem <i class="bi bi-arrow-right ms-2"></i></button>
+   </form>
+   <p class="auth-help"><i class="bi bi-shield-lock"></i> Akses khusus petugas dan administrator.</p>
+  </div>
+  <div class="auth-copyright">© <%= new Date().getFullYear() %> LAMPUNG TRAFFIC</div>
+ </div>
+</section>
+<aside class="auth-side" aria-label="Informasi sistem LAMPUNG TRAFFIC">
+ <div class="auth-side-inner">
+  <div class="auth-side-top"><span class="auth-side-symbol"><img src="/lampung-traffic-mark.png" alt="" /></span><span>SMART CITY · BANDAR LAMPUNG</span></div>
+  <div class="auth-side-copy">
+   <span class="auth-eyebrow">PUSAT PEMANTAUAN LALU LINTAS</span>
+   <h2>Pantau lalu lintas.<br><span>Ambil keputusan lebih baik.</span></h2>
+   <p>Satu sistem untuk memantau kondisi jalan, memverifikasi laporan masyarakat, dan mengelola informasi titik rawan kemacetan.</p>
+  </div>
+  <div class="traffic-preview" aria-label="Peta pemantauan lalu lintas Bandar Lampung">
+   <div class="traffic-preview-head"><div><span class="preview-label">PETA GEOGRAFIS</span><strong>Pemantauan Bandar Lampung</strong></div><span class="preview-live"><i></i> <span id="loginMapStatus">MEMUAT PETA</span></span></div>
+   <div id="loginTrafficMap" class="login-live-map" role="region" aria-label="Peta interaktif Bandar Lampung"></div>
+   <div class="preview-legend"><span><i class="legend-dot dot-blue"></i> Laporan / observasi</span><span><i class="legend-dot dot-amber"></i> Titik rawan</span><span><i class="legend-dot dot-red"></i> Titik macet</span><span class="ms-auto" id="loginMapCount">Memuat titik...</span></div>
+  </div>
+  <div class="auth-feature-row"><div><i class="bi bi-clipboard-check"></i><span>Verifikasi laporan</span></div><div><i class="bi bi-speedometer2"></i><span>Indeks kemacetan</span></div><div><i class="bi bi-geo-alt"></i><span>Titik rawan</span></div></div>
+ </div>
+ <div class="auth-side-footer"><span>LAMPUNG TRAFFIC</span><span>SMART TRAFFIC MONITORING &amp; ANALYSIS SYSTEM</span></div>
+</aside>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/map.js"></script>
+<script>
+(()=>{
+ const el=document.getElementById('loginTrafficMap'); if(!el||typeof makeMap!=='function') return;
+ const status=document.getElementById('loginMapStatus'), count=document.getElementById('loginMapCount');
+ const map=makeMap('loginTrafficMap'); map.setView([-5.4295,105.2610],12);
+ map.scrollWheelZoom.disable(); map.dragging.disable(); map.doubleClickZoom.disable(); map.boxZoom.disable(); map.keyboard.disable();
+ if(map.tap) map.tap.disable();
+ const markers=L.layerGroup().addTo(map);
+ loadKota().then(g=>{if(g){const boundary=L.geoJSON(g,{style:{color:'#06B6D4',weight:2,dashArray:'5 5',fillColor:'#2563EB',fillOpacity:.04},interactive:false}).addTo(map);map.fitBounds(boundary.getBounds(),{padding:[12,12],maxZoom:12});}});
+ fetch('/api/markers').then(r=>{if(!r.ok)throw new Error('Peta tidak tersedia');return r.json()}).then(rows=>{
+   rows.forEach(x=>{if(Number.isFinite(+x.lat)&&Number.isFinite(+x.lng))L.marker([+x.lat,+x.lng],{icon:icon(x.t,x.level)}).bindPopup(popupHtml(x)).addTo(markers)});
+   count.textContent=rows.length+' titik data'; status.textContent='PETA AKTIF';
+ }).catch(()=>{count.textContent='Data titik belum tersedia';status.textContent='PETA AKTIF'});
+ setTimeout(()=>map.invalidateSize(),250);
+})();
+</script>
+<%- include('_foot') %>

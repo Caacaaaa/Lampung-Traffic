@@ -1,0 +1,43 @@
+<%- include('_head',{title:'Peta Kemacetan'}) %>
+<div class="page-head"><div><h1>Peta Kemacetan</h1><p>Sebaran laporan masyarakat, observasi petugas, dan titik rawan di Kota Bandar Lampung.</p></div>
+ <div class="text-secondary small" id="count" aria-live="polite"></div></div>
+<% if(!user){ %><div class="day-chip mb-3"><i class="bi bi-calendar-check"></i><span>Menampilkan data hari ini: <b id="hariIni"></b></span><small>Diperbarui otomatis. Titik laporan hari sebelumnya tidak ditampilkan; titik rawan yang dipublikasikan selalu tampil.</small></div><% } %>
+<div class="card mb-3"><form id="f" class="card-b map-tools">
+ <div class="f-street"><label class="form-label" for="fj">Jalan / lokasi</label><div class="input-icon"><i class="bi bi-signpost-2"></i><input id="fj" name="street" class="form-control" list="jalanList" autocomplete="off" placeholder="Cari atau pilih jalan..." maxlength="80"></div><datalist id="jalanList"></datalist></div>
+ <div><label class="form-label" for="fs">Sumber data</label><select id="fs" name="source" class="form-select"><option value="">Semua sumber</option><option value="laporan">Laporan masyarakat</option><option value="observasi">Observasi petugas</option><option value="macet">Titik macet otomatis (merah)</option><option value="rawan">Titik rawan (hasil analisis)</option></select></div>
+ <div><label class="form-label" for="fl">Tingkat kemacetan</label><select id="fl" name="level" class="form-select"><option value="">Semua tingkat</option><% LEVELS.forEach(l=>{ %><option><%= l %></option><% }) %></select></div>
+ <% if(user){ %><div><label class="form-label" for="fst">Status laporan</label><select id="fst" name="status" class="form-select"><option value="">Semua status</option><option>Menunggu Verifikasi</option><option>Terverifikasi</option><option>Ditolak</option></select></div>
+ <div><label class="form-label" for="ff">Dari tanggal</label><input id="ff" type="date" name="from" class="form-control" value="<%= today %>" max="<%= today %>"></div>
+ <div><label class="form-label" for="ft">Sampai tanggal</label><input id="ft" type="date" name="to" class="form-control" value="<%= today %>" max="<%= today %>"></div><% } %>
+ <div class="d-flex gap-2 flex-grow-0" style="flex:0 0 auto"><button class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Terapkan</button><button type="reset" class="btn btn-outline-secondary" id="rs" aria-label="Atur ulang filter"><i class="bi bi-arrow-counterclockwise"></i></button></div>
+</form></div>
+<div id="map" class="map map-lg" role="region" aria-label="Peta interaktif"></div>
+<div class="map-meta"><div class="legend" aria-label="Legenda tingkat kemacetan"><% const LC={'Lancar':'var(--c-lancar)','Ramai':'var(--c-ramai)','Padat':'var(--c-padat)','Macet':'var(--c-macet)','Sangat Macet':'var(--c-sangat)'}; LEVELS.forEach(l=>{ %><span><i style="background:<%= LC[l] %>"></i><%= l %></span><% }) %></div>
+ <div class="d-flex flex-wrap gap-3"><span class="sym"><i style="border-radius:50%"></i>Laporan</span><span class="sym"><i style="border-radius:3px"></i>Observasi</span><span class="sym"><i style="border-radius:50%;background:#B91C1C;box-shadow:0 0 0 3px rgba(185,28,28,.35)"></i>Titik macet saat ini (otomatis)</span><span class="sym"><i style="border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--bg-hero)"></i>Titik rawan (!)</span></div></div>
+<p class="small text-secondary mt-2 mb-0"><i class="bi bi-info-circle me-1"></i><% if(user){ %>Petugas dapat melihat riwayat tanggal, namun tidak melewati hari ini. Garis putus-putus biru adalah batas Kota Bandar Lampung.<% } else { %>Publik hanya melihat laporan terverifikasi pada hari berjalan. Titik merah berdenyut muncul otomatis di lokasi yang sedang macet. Titik rawan adalah hasil analisis beberapa hari, sehingga yang sudah dipublikasikan admin selalu tampil.<% } %></p>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/map.js"></script>
+<script>let TODAY='<%= today %>';const STAFF=<%= user?'true':'false' %>;
+const m=makeMap('map');const grp=L.layerGroup().addTo(m);const cnt=document.getElementById('count'),F=document.getElementById('f');
+loadKota().then(g=>{if(g)L.geoJSON(g,{style:{color:'#2563EB',weight:2,dashArray:'6 4',fill:false},interactive:false}).addTo(m)});
+const fmtHari=d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function setHari(){const e=document.getElementById('hariIni');if(e)e.textContent=fmtHari(TODAY);['ff','ft'].forEach(i=>{const x=document.getElementById(i);if(x){x.max=TODAY;if(x.value>TODAY)x.value=TODAY}})}
+setHari();
+// batasi tanggal: tidak boleh melewati hari ini; "sampai" tidak boleh sebelum "dari"
+const ff=document.getElementById('ff'),ft=document.getElementById('ft');
+if(ff&&ft){const fix=()=>{if(ff.value>TODAY)ff.value=TODAY;if(ft.value>TODAY)ft.value=TODAY;ft.min=ff.value||'';if(ff.value&&ft.value&&ft.value<ff.value)ft.value=ff.value};ff.addEventListener('change',fix);ft.addEventListener('change',fix);fix()}
+// daftar jalan untuk kolom cari/pilih
+fetch('/api/streets').then(r=>r.json()).then(l=>{document.getElementById('jalanList').innerHTML=l.map(n=>'<option value="'+esc(n)+'">').join('')}).catch(()=>{});
+async function load(fit){const q=new URLSearchParams(new FormData(F));for(const [k,v] of [...q])if(!v)q.delete(k);
+ if(fit!==false)cnt.textContent='Memuat data...';
+ try{const r=await fetch('/api/markers?'+q);const t=r.headers.get('X-Tanggal');if(t&&t!==TODAY){TODAY=t;setHari()}const d=await r.json();grp.clearLayers();
+  d.forEach(x=>L.marker([x.lat,x.lng],{icon:icon(x.t,x.level),zIndexOffset:x.t==='macet'?1000:0}).bindPopup(popupHtml(x)).addTo(grp));
+  cnt.innerHTML=d.length?'<b>'+d.length+'</b> titik ditampilkan':(STAFF?'Tidak ada data untuk filter ini':'Belum ada titik terverifikasi hari ini');
+  if(fit!==false&&d.length>1)m.fitBounds(L.latLngBounds(d.map(x=>[x.lat,x.lng])),{padding:[40,40],maxZoom:15});
+  else if(fit!==false&&d.length===1)m.setView([d[0].lat,d[0].lng],16);}
+ catch(e){cnt.textContent='Gagal memuat data peta.'}}
+F.addEventListener('submit',e=>{e.preventDefault();load(true)});
+F.addEventListener('reset',()=>setTimeout(()=>{setHari();load(true)},0));load(true);
+// segarkan otomatis tiap 60 detik (dan otomatis berganti hari saat lewat tengah malam WIB)
+setInterval(()=>{if(!document.hidden)load(false)},60000);
+navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:7,color:'#fff',weight:3,fillColor:'#2563EB',fillOpacity:1}).bindPopup('Lokasi Anda').addTo(m)},()=>{});</script>
+<%- include('_foot') %>

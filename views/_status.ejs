@@ -1,0 +1,4 @@
+<%
+ /* Badge status laporan. Pemakaian: include('_status',{s:r.status}) */
+ const _m = {'Menunggu Verifikasi':'wait','Terverifikasi':'ok','Ditolak':'no'};
+%><span class="pill st-<%= _m[s] || 'wait' %>"><%= s %></span>

@@ -1,1 +1,34 @@
-
+<%- include('_head',{title:'Cek Status'}) %>
+<section class="status-page">
+ <div class="status-heading">
+  <div class="status-heading-icon"><i class="bi bi-clipboard2-check"></i></div>
+  <div><h1>Cek Status Laporan</h1><p>Masukkan kode laporan untuk melihat hasil pemeriksaan.</p></div>
+ </div>
+ <div class="card status-search-card mb-4">
+  <form method="post" class="status-search-form">
+   <div class="status-field">
+    <label class="form-label" for="kode">Kode laporan</label>
+    <div class="input-icon status-code-wrap"><i class="bi bi-hash"></i><input id="kode" name="kode" class="form-control form-control-lg code-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="Masukkan 6 digit kode" required autocomplete="off" autofocus value="<%= typeof kode!=='undefined'?kode:'' %>"></div>
+   </div>
+   <button class="btn btn-primary btn-lg status-submit"><i class="bi bi-search me-2"></i>Periksa Status</button>
+  </form>
+ </div>
+ <% if(!tried&&!r){ %>
+ <div class="status-empty card">
+  <div class="status-empty-icon"><i class="bi bi-search"></i></div>
+  <div><h2>Belum ada pencarian</h2><p>Status dan riwayat laporan akan ditampilkan setelah kode diperiksa.</p></div>
+ </div>
+ <% } %>
+ <% if(tried&&!r){ %><div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle"></i><div><%= lim ? 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.' : 'Kode tidak ditemukan. Pastikan 6 angka yang dimasukkan sudah benar.' %></div></div><% } %>
+ <% if(r){ const SM={'Menunggu Verifikasi':['st-wait','bi-hourglass-split','Menunggu verifikasi','Laporan Anda sudah kami terima dan sedang menunggu pemeriksaan petugas.'],'Terverifikasi':['st-ok','bi-patch-check','Terverifikasi','Laporan Anda telah diverifikasi dan ditampilkan di peta kemacetan.'],'Ditolak':['st-no','bi-x-octagon','Ditolak','Laporan Anda belum dapat diterima. Lihat catatan petugas di bawah.']}[r.status]||['st-wait','bi-hourglass-split',r.status,'']; %>
+ <div class="res-banner <%= SM[0] %> mb-3"><i class="bi <%= SM[1] %> ic"></i><div><h2><%= SM[2] %></h2><p><%= SM[3] %></p></div></div>
+ <div class="row g-3"><div class="col-md-6"><div class="card h-100"><div class="card-h"><h3>Detail laporan</h3><span class="mono"><%= r.code %></span></div><div class="card-b"><dl class="dl" style="grid-template-columns:110px 1fr">
+  <dt>Jalan</dt><dd><%= r.street %></dd><dt>Tingkat</dt><dd><%- include('_badge',{k:r.level}) %></dd><dt>Faktor</dt><dd><%= r.factor %></dd><dt>Dikirim</dt><dd><%= wib(r.created_at) %> WIB</dd><% if(r.description){ %><dt>Deskripsi</dt><dd><%= r.description %></dd><% } %></dl></div></div></div>
+ <div class="col-md-6"><div class="card h-100"><div class="card-h"><h3>Riwayat verifikasi</h3></div><div class="card-b"><ul class="tl">
+  <li><span class="dot"></span><div class="t">Laporan dikirim</div><div class="m"><%= wib(r.created_at) %> WIB</div></li>
+  <% v.forEach(x=>{ const c={'Terverifikasi':'ok','Ditolak':'no'}[x.decision]||'wait'; %><li><span class="dot <%= c %>"></span><div class="t"><%= x.decision %></div><div class="m"><%= wib(x.created_at) %> WIB</div><% if(x.note){ %><div class="n"><i class="bi bi-chat-left-text me-1"></i><%= x.note %></div><% } %></li><% }) %>
+  <% if(!v.length){ %><li><span class="dot wait"></span><div class="t text-secondary">Menunggu pemeriksaan petugas</div></li><% } %></ul>
+  <% if(r.note && !v.length){ %><div class="n mt-2"><b>Catatan petugas:</b> <%= r.note %></div><% } %></div></div></div></div>
+ <% } %>
+</section>
+<%- include('_foot') %>

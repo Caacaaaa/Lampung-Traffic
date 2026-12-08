@@ -1,0 +1,17 @@
+<%
+ const fLogin = path === '/login';
+ const fPanel = !!user && path.indexOf('/panel') === 0;
+%><% if (fLogin) { %></main>
+<% } else if (fPanel) { %></main><footer class="app-foot">LAMPUNG TRAFFIC · Smart Traffic Monitoring &amp; Analysis System</footer></div>
+<% } else { %></div></main>
+<footer class="site-foot"><div class="container"><div class="row g-4">
+ <div class="col-lg-5"><div class="d-flex align-items-center gap-2 mb-2 text-white fw-bold"><span class="brand-mark" style="width:32px;height:32px"><img src="/lampung-traffic-mark.png" alt="" /></span>LAMPUNG TRAFFIC</div>
+  <p class="mb-0">Sistem pemantauan, pelaporan, dan analisis kemacetan lalu lintas di Kota Bandar Lampung untuk mendukung Smart Mobility.</p></div>
+ <div class="col-6 col-lg-3 offset-lg-1"><h6>Layanan</h6><ul><li><a href="/peta">Peta Kemacetan</a></li><li><a href="/lapor">Lapor Kemacetan</a></li><li><a href="/status">Cek Status Laporan</a></li></ul></div>
+ <div class="col-6 col-lg-3"><h6>Informasi</h6><ul><li><a href="/statistik">Statistik</a></li><li><a href="/titik-rawan">Titik Rawan</a></li><li><a href="/rekomendasi">Rekomendasi</a></li><li><a href="/tentang">Tentang Sistem</a></li></ul></div></div>
+ <div class="copy">© <%= new Date().getFullYear() %> LAMPUNG TRAFFIC – Smart Traffic Monitoring &amp; Analysis System · Kota Bandar Lampung</div></div></footer>
+<% } %>
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-body text-center p-4">
+ <div class="modal-ic"><i class="bi bi-exclamation-triangle"></i></div><h2 class="h6 mb-1">Konfirmasi tindakan</h2><p class="text-secondary small mb-4" id="confirmMsg"></p>
+ <div class="d-flex gap-2"><button type="button" class="btn btn-outline-secondary flex-fill" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-danger flex-fill" id="confirmOk">Ya, lanjutkan</button></div></div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script src="/app.js"></script></body></html>

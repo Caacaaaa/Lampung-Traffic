@@ -1,0 +1,10 @@
+<%- include('_head',{title:'Rekomendasi Smart Mobility'}) %>
+<div class="page-head"><div><h1>Rekomendasi Smart Mobility</h1></div></div>
+<% if(!h.length){ %><div class="card"><div class="empty"><i class="bi bi-lightbulb"></i><b>Belum ada rekomendasi</b>Rekomendasi muncul untuk titik rawan yang dipublikasikan.</div></div><% } %>
+<div class="row g-3"><% h.forEach(x=>{ %><div class="col-lg-6"><article class="card h-100"><div class="card-h"><div><h2><%= x.name %></h2><div class="sub"><i class="bi bi-geo-alt me-1"></i><%= x.cluster||'Tanpa cluster' %></div></div><%- include('_prio',{p:x.prio}) %></div>
+ <div class="card-b d-grid gap-3">
+  <div class="blk loc"><div class="lab">Lokasi &amp; dasar analisis</div><div class="d-flex flex-wrap align-items-center gap-2"><span class="ik k-<%= x.klas.replace(' ','') %>"><%= x.ik %></span><%- include('_badge',{k:x.klas}) %><span class="small text-secondary">IK rata-rata dari <%= x.n %> observasi</span></div></div>
+  <div class="blk cause"><div class="lab">Penyebab utama</div><% if(x.top.length){ x.top.slice(0,2).forEach(t=>{ %><span class="tag"><%= t %></span><% }) } else { %><span class="text-secondary">–</span><% } %></div>
+  <div class="blk act"><div class="lab">Tindakan yang disarankan</div><% if(x.rec.length){ %><ul class="acts"><% x.rec.forEach(t=>{ %><li><i class="bi bi-check-circle-fill"></i><span><%= t %></span></li><% }) %></ul><% } else { %><span class="text-secondary">–</span><% } %></div>
+ </div></article></div><% }) %></div>
+<%- include('_foot') %>

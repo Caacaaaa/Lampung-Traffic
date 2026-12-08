@@ -1,0 +1,47 @@
+<%- include('_head',{title:'Statistik'}) %>
+<div class="page-head"><div><h1>Statistik Lalu Lintas</h1><p>Ringkasan laporan masyarakat dan hasil observasi petugas. Gunakan filter untuk mempersempit periode atau wilayah.</p></div></div>
+<div class="card mb-4"><form id="f" class="card-b"><div class="row g-3 align-items-end">
+ <div class="col-6 col-md-3"><label class="form-label" for="from">Dari tanggal</label><input id="from" type="date" name="from" class="form-control"></div>
+ <div class="col-6 col-md-3"><label class="form-label" for="to">Sampai tanggal</label><input id="to" type="date" name="to" class="form-control"></div>
+ <div class="col-12 col-md-3"><label class="form-label" for="cl">Cluster wilayah</label><select name="cluster" id="cl" class="form-select"><option value="">Semua cluster</option></select></div>
+ <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Terapkan</button><button type="reset" class="btn btn-outline-secondary" id="rs" aria-label="Atur ulang filter"><i class="bi bi-arrow-counterclockwise"></i></button></div></div>
+ <div class="hint mt-2">Filter tanggal berlaku untuk laporan dan observasi; filter cluster hanya untuk data observasi.</div></form></div>
+<div class="row g-3 mb-3"><% [['k1','Total laporan','bi-megaphone',''],['k2','Total observasi','bi-clipboard-data','navy'],['k3','Klasifikasi terbanyak','bi-bar-chart-steps','amber']].forEach(k=>{ %><div class="col-12 col-md-4"><div class="card kpi"><div class="kpi-ic <%= k[3] %>"><i class="bi <%= k[2] %>"></i></div><div><div class="kpi-l"><%= k[1] %></div><div class="kpi-v" id="<%= k[0] %>" style="font-size:<%= k[0]==='k3'?'1.3rem':'1.7rem' %>">–</div></div></div></div><% }) %></div>
+<%
+ const CH=(id,t,sub,cls)=>`<div class="card h-100"><div class="card-h"><div><h2>${t}</h2><div class="sub">${sub}</div></div></div><div class="card-b"><div class="chart-box ${cls||''}" id="b-${id}"><canvas id="${id}"></canvas><div class="chart-empty"><i class="bi bi-bar-chart"></i>Belum ada data untuk filter ini</div></div></div></div>`;
+%>
+<div class="row g-3"><div class="col-lg-8"><%- CH('c1','Tren laporan','Jumlah laporan masuk per hari') %></div><div class="col-lg-4"><%- CH('c2','Status laporan','Proporsi menurut hasil verifikasi') %></div>
+ <div class="col-lg-4"><%- CH('c3','Klasifikasi kemacetan','Jumlah observasi menurut kelas IK') %></div><div class="col-lg-8"><%- CH('c7','Lokasi rawan','Indeks Kemacetan (IK) rata-rata, 10 lokasi teratas') %></div>
+ <div class="col-lg-4"><%- CH('c4','Volume kendaraan','Rata-rata kendaraan per jam','sm') %></div><div class="col-lg-4"><%- CH('c5','Kecepatan rata-rata','Kilometer per jam','sm') %></div><div class="col-lg-4"><%- CH('c6','Panjang antrean','Rata-rata antrean dalam meter','sm') %></div></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>Chart.defaults.font.family="'Inter',system-ui,sans-serif";Chart.defaults.color='#64748B';Chart.defaults.borderColor='#E2E8F0';
+const KC={'Lancar':'#15803D','Ramai':'#0369A1','Padat':'#B45309','Macet':'#DC2626','Sangat Macet':'#B91C1C'},SC={'Menunggu Verifikasi':'#B45309','Terverifikasi':'#15803D','Ditolak':'#B91C1C'},BLUE='#2563EB';
+const ikCol=v=>v<=1.8?KC['Lancar']:v<=2.6?KC['Ramai']:v<=3.4?KC['Padat']:v<=4.2?KC['Macet']:KC['Sangat Macet'];
+const ch={};
+function draw(id,type,labels,data,label,o){o=o||{};const box=document.getElementById('b-'+id);if(ch[id])ch[id].destroy();
+ box.classList.toggle('no-data',!data.length);if(!data.length)return;
+ const pie=type==='doughnut',horiz=!!o.horiz,ds={label,data};
+ if(type==='line'){Object.assign(ds,{borderColor:BLUE,borderWidth:2,backgroundColor:'rgba(37,99,235,.10)',fill:true,tension:.3,pointRadius:3,pointBackgroundColor:BLUE})}
+ else if(pie){Object.assign(ds,{backgroundColor:o.colors,borderColor:'#fff',borderWidth:2})}
+ else{Object.assign(ds,{backgroundColor:o.colors||BLUE,borderRadius:6,maxBarThickness:30})}
+ const val={beginAtZero:true,grid:{display:!horiz},ticks:{precision:horiz?undefined:0},title:{display:!!o.unit,text:o.unit||''}},cat={grid:{display:horiz&&false},ticks:{maxRotation:0,autoSkip:true}};
+ ch[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets:[ds]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:horiz?'y':'x',cutout:pie?'62%':undefined,
+   plugins:{legend:{display:pie,position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:14}},tooltip:{callbacks:{label:c=>' '+(pie?c.label+': ':'')+c.formattedValue+(o.unit?' '+o.unit:'')}}},
+   scales:pie?{}:(horiz?{x:Object.assign({},val,{grid:{display:true}}),y:cat}:{x:Object.assign({},cat,{title:{display:false}}),y:val})}})}
+const sum=a=>a.reduce((s,x)=>s+x.n,0);
+async function load(){const q=new URLSearchParams(new FormData(document.getElementById('f')));for(const [k,v] of [...q])if(!v)q.delete(k);
+ const d=await (await fetch('/api/stats?'+q)).json();
+ const cl=document.getElementById('cl');if(cl.options.length===1)d.clusters.forEach(x=>cl.add(new Option(x.c,x.c)));
+ document.getElementById('k1').textContent=sum(d.trend);document.getElementById('k2').textContent=sum(d.klas);
+ const top=[...d.klas].sort((a,b)=>b.n-a.n)[0];document.getElementById('k3').textContent=top?top.s+' ('+top.n+')':'–';
+ draw('c1','line',d.trend.map(x=>x.d),d.trend.map(x=>x.n),'Laporan',{unit:'laporan'});
+ draw('c2','doughnut',d.status.map(x=>x.s),d.status.map(x=>x.n),'',{colors:d.status.map(x=>SC[x.s]||'#64748B'),unit:'laporan'});
+ draw('c3','doughnut',d.klas.map(x=>x.s),d.klas.map(x=>x.n),'',{colors:d.klas.map(x=>KC[x.s]||'#64748B'),unit:'observasi'});
+ draw('c4','bar',d.loc.map(x=>x.name),d.loc.map(x=>x.vo),'kend/jam',{horiz:true,unit:'kend/jam'});
+ draw('c5','bar',d.loc.map(x=>x.name),d.loc.map(x=>x.sp),'km/jam',{horiz:true,unit:'km/jam'});
+ draw('c6','bar',d.loc.map(x=>x.name),d.loc.map(x=>x.q),'meter',{horiz:true,unit:'meter'});
+ draw('c7','bar',d.loc.map(x=>x.name),d.loc.map(x=>x.ik),'IK',{colors:d.loc.map(x=>ikCol(x.ik)),unit:'IK (1–5)'})}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();load()});
+document.getElementById('f').addEventListener('reset',()=>setTimeout(load,0));load();</script>
+<%- include('_foot') %>

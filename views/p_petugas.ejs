@@ -1,0 +1,14 @@
+<%- include('p_head',{title:'Akun'}) %>
+<div class="page-head"><div><h1>Akun Petugas &amp; Admin</h1><p>Buat dan kelola akun yang dapat masuk ke panel. Akun yang sudah memiliki riwayat aktivitas tidak dapat dihapus.</p></div></div>
+<div class="card mb-4"><div class="card-h"><h2>Buat akun baru</h2></div><form method="post" class="card-b needs-validation" novalidate><div class="row g-3 align-items-end">
+ <div class="col-md-3"><label class="form-label" for="nm">Nama lengkap</label><input id="nm" name="name" class="form-control" required><div class="invalid-feedback">Nama wajib diisi.</div></div>
+ <div class="col-md-2"><label class="form-label" for="un">Username</label><input id="un" name="username" class="form-control" required pattern="[A-Za-z0-9_.]{3,30}" autocomplete="off"><div class="invalid-feedback">3–30 karakter: huruf, angka, _ atau .</div></div>
+ <div class="col-md-3"><label class="form-label" for="pw">Password</label><input id="pw" type="password" name="password" class="form-control" required minlength="8" autocomplete="new-password"><div class="invalid-feedback">Minimal 8 karakter.</div></div>
+ <div class="col-md-2"><label class="form-label" for="rl">Peran</label><select id="rl" name="role" class="form-select"><option value="petugas">Petugas</option><option value="admin">Admin</option></select></div>
+ <div class="col-md-2"><button class="btn btn-primary w-100"><i class="bi bi-person-plus me-1"></i>Buat</button></div></div></form></div>
+<div class="card"><div class="card-h"><div><h2>Daftar akun</h2><div class="sub"><%= rows.length %> akun</div></div></div>
+ <div class="table-wrap"><table class="table table-modern table-hover"><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th class="d-none d-md-table-cell">Dibuat</th><th></th></tr></thead><tbody><% rows.forEach(u=>{ %><tr>
+  <td><b><%= u.name %></b><% if(u.id===user.id){ %> <span class="pill pill-n ms-1">Anda</span><% } %></td><td class="mono"><%= u.username %></td><td><span class="pill pill-role-<%= u.role %>"><%= u.role==='admin'?'Admin':'Petugas' %></span></td><td class="d-none d-md-table-cell text-secondary small text-nowrap"><%= u.created_at %></td>
+  <td class="text-end"><% if(u.id!==user.id){ %><form method="post" action="/panel/petugas/<%= u.id %>/hapus" data-confirm="Hapus akun &quot;<%= u.username %>&quot;?"><button class="btn btn-sm btn-outline-danger" aria-label="Hapus akun"><i class="bi bi-trash"></i></button></form><% } %></td></tr><% }) %></tbody></table></div>
+ <div class="card-b py-2 small text-secondary border-top"><i class="bi bi-shield-exclamation me-1"></i>Segera ganti akun bawaan (admin / petugas): buat akun baru, lalu hapus akun lama.</div></div>
+<%- include('_foot') %>

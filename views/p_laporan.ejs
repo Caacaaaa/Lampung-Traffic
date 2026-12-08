@@ -1,0 +1,12 @@
+<%- include('p_head',{title:'Laporan'}) %>
+<div class="page-head"><div><h1>Laporan Masyarakat</h1><p>Periksa, verifikasi, atau tolak laporan kemacetan yang masuk.</p></div><% if(user.role==='admin'){ %><a class="btn btn-outline-secondary" href="/panel/export/laporan"><i class="bi bi-download me-1"></i>Unduh Excel (CSV)</a><% } %></div>
+<div class="card"><form class="card-h flex-wrap"><div class="row g-2 flex-grow-1">
+ <div class="col-12 col-md-5"><label class="visually-hidden" for="q">Cari</label><div class="input-icon"><i class="bi bi-search"></i><input id="q" name="q" value="<%= q.q||'' %>" class="form-control" placeholder="Cari nama jalan atau kode laporan"></div></div>
+ <div class="col-8 col-md-4"><label class="visually-hidden" for="st">Status</label><select id="st" name="status" class="form-select"><option value="">Semua status</option><% ['Menunggu Verifikasi','Terverifikasi','Ditolak'].forEach(s=>{ %><option <%= q.status===s?'selected':'' %>><%= s %></option><% }) %></select></div>
+ <div class="col-4 col-md-auto d-flex gap-2"><button class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Filter</button><% if(q.q||q.status){ %><a class="btn btn-outline-secondary" href="/panel/laporan" aria-label="Atur ulang"><i class="bi bi-x-lg"></i></a><% } %></div></div></form>
+ <% if(!rows.length){ %><div class="empty"><i class="bi bi-inbox"></i><b>Tidak ada laporan</b>Coba ubah kata kunci atau filter status.</div><% } else { %>
+ <div class="table-wrap"><table class="table table-modern table-hover"><thead><tr><th>Kode</th><th>Jalan</th><th>Tingkat</th><th>Status</th><th class="d-none d-md-table-cell">Waktu</th><th></th></tr></thead><tbody><% rows.forEach(r=>{ %><tr>
+  <td class="mono"><a href="/panel/laporan/<%= r.id %>"><%= r.code %></a></td><td><b><%= r.street %></b><div class="small text-secondary d-md-none"><%= r.created_at %></div></td><td><%- include('_badge',{k:r.level}) %></td><td><%- include('_status',{s:r.status}) %></td><td class="d-none d-md-table-cell text-secondary small text-nowrap"><%= r.created_at %></td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/panel/laporan/<%= r.id %>">Detail<i class="bi bi-chevron-right ms-1"></i></a></td></tr><% }) %></tbody></table></div>
+ <div class="card-b py-2 small text-secondary border-top">Menampilkan <%= rows.length %> laporan<%= rows.length>=200?' (maksimal 200 terbaru)':'' %></div><% } %></div>
+<%- include('_foot') %>

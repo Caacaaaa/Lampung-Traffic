@@ -1,0 +1,19 @@
+<%- include('p_head',{title:'Detail Laporan'}) %>
+<a href="/panel/laporan" class="small d-inline-block mb-3"><i class="bi bi-arrow-left me-1"></i>Kembali ke daftar laporan</a>
+<div class="page-head"><div><div class="eyebrow">Detail laporan</div><h1 class="mono" style="font-family:inherit"><%= r.code %></h1><p><%= r.street %></p></div><div class="d-flex gap-2 align-items-center flex-wrap"><%- include('_badge',{k:r.level}) %><%- include('_status',{s:r.status}) %></div></div>
+<div class="row g-3"><div class="col-lg-7 d-flex flex-column gap-3">
+ <div class="card"><div class="card-h"><h2>Informasi laporan</h2></div><div class="card-b"><dl class="dl">
+  <dt>Nama jalan</dt><dd><%= r.street %></dd><dt>Tingkat kemacetan</dt><dd><%- include('_badge',{k:r.level}) %></dd><dt>Faktor penyebab</dt><dd><%= r.factor %></dd><dt>Deskripsi</dt><dd><%= r.description||'-' %></dd><dt>Waktu lapor</dt><dd><%= wib(r.created_at) %> WIB</dd></dl></div></div>
+ <div class="row g-3"><div class="col-md-6"><div class="card h-100"><div class="card-h"><h2>Pelapor</h2></div><div class="card-b"><dl class="dl" style="grid-template-columns:90px 1fr"><dt>Nama</dt><dd><%= r.reporter||'Anonim' %></dd></dl></div></div></div>
+  <div class="col-md-6"><div class="card h-100"><div class="card-h"><h2>Koordinat</h2></div><div class="card-b"><dl class="dl" style="grid-template-columns:90px 1fr"><dt>Lat</dt><dd class="mono"><%= r.lat %></dd><dt>Lng</dt><dd class="mono"><%= r.lng %></dd></dl></div></div></div></div>
+ <% if(r.photo){ %><div class="card"><div class="card-h"><h2>Foto bukti</h2><a class="btn btn-sm btn-outline-secondary" href="/uploads/<%= r.photo %>" target="_blank" rel="noopener"><i class="bi bi-arrows-fullscreen me-1"></i>Buka</a></div><div class="card-b text-center"><img src="/uploads/<%= r.photo %>" class="rounded" style="max-height:420px" alt="Foto laporan <%= r.code %>"></div></div><% } %>
+ <% if(r.status==='Menunggu Verifikasi'){ %><div class="card" style="border-color:var(--status-padat-text)"><div class="card-h"><h2>Tindak lanjut</h2><span class="sub">Verifikasi atau tolak laporan ini</span></div><form method="post" class="card-b needs-validation" novalidate>
+  <label class="form-label" for="catatan">Catatan petugas <span class="fw-normal text-secondary">(wajib bila menolak)</span></label><textarea id="catatan" name="catatan" class="form-control" rows="3" placeholder="Tuliskan alasan atau catatan pemeriksaan..."></textarea><div class="invalid-feedback">Alasan penolakan wajib diisi.</div>
+  <div class="d-flex flex-wrap gap-2 mt-3"><button name="aksi" value="verifikasi" class="btn btn-success" onclick="document.getElementById('catatan').required=false"><i class="bi bi-check-lg me-1"></i>Verifikasi</button><button name="aksi" value="tolak" class="btn btn-danger" onclick="document.getElementById('catatan').required=true"><i class="bi bi-x-lg me-1"></i>Tolak</button></div></form></div><% } %>
+ </div>
+ <div class="col-lg-5 d-flex flex-column gap-3">
+  <div class="card"><div class="card-h"><h2>Lokasi</h2></div><div class="card-b p-2"><div id="map" class="map" style="height:320px"></div></div></div>
+  <div class="card"><div class="card-h"><h2>Riwayat verifikasi</h2></div><div class="card-b"><% if(!v.length){ %><div class="text-secondary small">Belum ada riwayat verifikasi.</div><% } else { %><ul class="tl"><% v.forEach(x=>{ const c={'Terverifikasi':'ok','Ditolak':'no'}[x.decision]||'wait'; %><li><span class="dot <%= c %>"></span><div class="t"><%= x.decision %></div><div class="m"><i class="bi bi-person me-1"></i><%= x.name %> · <%= wib(x.created_at) %> WIB</div><% if(x.note){ %><div class="n"><%= x.note %></div><% } %></li><% }) %></ul><% } %></div></div>
+ </div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/map.js"></script><script>const m=makeMap('map');m.setView([<%= r.lat %>,<%= r.lng %>],16);L.marker([<%= r.lat %>,<%= r.lng %>]).addTo(m)</script>
+<%- include('_foot') %>

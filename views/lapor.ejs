@@ -1,0 +1,47 @@
+<%- include('_head',{title:'Lapor Kemacetan'}) %>
+<div class="page-head"><div><h1>Lapor Kemacetan</h1></div></div>
+<% if(err){ %><div class="alert alert-danger" role="alert"><i class="bi bi-x-circle"></i><div><%= err %></div></div><% } %>
+<form method="post" action="/lapor" enctype="multipart/form-data" class="needs-validation" novalidate id="lf"><div class="row g-4">
+ <div class="col-lg-7"><div class="card h-100"><div class="card-h"><h2><span class="sec-n">1</span>Lokasi kejadian</h2><span class="sub">Wajib</span></div><div class="card-b">
+  <div class="picker-hint mb-3"><i class="bi bi-hand-index-thumb"></i><span>Ketuk atau klik peta untuk menandai lokasi, atau gunakan GPS. Hanya lokasi di dalam batas Kota Bandar Lampung (garis putus-putus biru) yang dapat dilaporkan.</span></div>
+  <div id="map" class="map" style="height:clamp(380px,62vh,540px)"></div>
+  <div class="row g-2 mt-2 align-items-end"><div class="col-6 col-sm"><label class="form-label" for="lat">Latitude</label><input id="lat" name="lat" class="form-control" placeholder="Belum dipilih" readonly required value="<%= f.lat||'' %>"></div>
+   <div class="col-6 col-sm"><label class="form-label" for="lng">Longitude</label><input id="lng" name="lng" class="form-control" placeholder="Belum dipilih" readonly required value="<%= f.lng||'' %>"></div>
+   <div class="col-12 col-sm-auto"><button type="button" id="gps" class="btn btn-outline-primary w-100"><i class="bi bi-crosshair me-1"></i>Gunakan GPS</button></div></div>
+  <div class="text-danger small mt-2 d-none" id="locErr"><i class="bi bi-exclamation-circle me-1"></i>Lokasi belum dipilih. Klik peta atau gunakan GPS.</div>
+ </div></div></div>
+ <div class="col-lg-5 d-flex flex-column gap-4">
+  <div class="card"><div class="card-h"><h2><span class="sec-n">2</span>Informasi laporan</h2></div><div class="card-b d-grid gap-3">
+   <div><label class="form-label" for="street">Nama jalan <span class="text-danger">*</span></label><input id="street" name="street" class="form-control" required minlength="3" maxlength="120" placeholder="Contoh: Jl. Raden Intan" list="jalanList" autocomplete="off" value="<%= f.street||'' %>"><datalist id="jalanList"></datalist><div class="invalid-feedback">Nama jalan minimal 3 karakter.</div></div>
+   <fieldset><legend class="form-label">Tingkat kemacetan <span class="text-danger">*</span></legend><div class="lv-group"><% LEVELS.forEach(l=>{ const sl=l.replace(' ',''); %><input type="radio" name="level" id="lv-<%= sl %>" value="<%= l %>" required <%= f.level===l?'checked':'' %>><label class="lv lv-<%= sl %>" for="lv-<%= sl %>"><%= l %></label><% }) %></div><div class="text-danger small mt-1 d-none" id="lvErr">Pilih salah satu tingkat kemacetan.</div></fieldset>
+   <div><label class="form-label" for="factor">Faktor penyebab <span class="text-danger">*</span></label><select id="factor" name="factor" class="form-select" required><option value="">Pilih faktor penyebab...</option><% FACTORS.forEach(l=>{ %><option <%= f.factor===l?'selected':'' %>><%= l %></option><% }) %></select><div class="invalid-feedback">Pilih faktor penyebab.</div></div>
+   <div><label class="form-label" for="description">Deskripsi <span class="fw-normal text-secondary">(opsional)</span></label><textarea id="description" name="description" class="form-control" rows="3" maxlength="500" placeholder="Ceritakan kondisi singkat di lokasi..."><%= f.description||'' %></textarea><div class="hint text-end"><span id="dc">0</span>/500</div></div>
+   <div><label class="form-label" for="reporter">Nama pelapor <span class="fw-normal text-secondary">(opsional)</span></label><input id="reporter" name="reporter" class="form-control" maxlength="80" placeholder="Boleh dikosongkan" value="<%= f.reporter||'' %>"></div>
+  </div></div>
+  <div class="card"><div class="card-h"><h2><span class="sec-n">3</span>Foto bukti</h2><span class="sub">Opsional</span></div><div class="card-b">
+   <label class="drop" id="drop" for="foto"><i class="bi bi-cloud-upload"></i><b>Pilih atau seret foto ke sini</b><span>JPG atau PNG, maksimal 3 MB</span></label>
+   <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" class="visually-hidden"><div class="text-danger small mt-2" id="fotoErr" aria-live="polite"></div></div></div>
+ </div>
+ <div class="col-12"><div class="d-flex flex-wrap justify-content-between align-items-center gap-3"><p class="small text-secondary mb-0"><i class="bi bi-shield-check me-1"></i>Setelah dikirim, Anda mendapat kode 6 digit untuk memantau status laporan.</p><button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-send me-2"></i>Kirim Laporan</button></div></div>
+</div></form>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/map.js"></script>
+<script>const m=makeMap('map');let mk;const $=id=>document.getElementById(id);
+const defMsg=$('locErr').innerHTML,kotaMsg='<i class="bi bi-exclamation-circle me-1"></i>Lokasi di luar wilayah Kota Bandar Lampung. Laporan hanya dapat dikirim untuk lokasi di dalam batas kota.';
+function setMark(la,ln){$('lat').value=la.toFixed(7);$('lng').value=ln.toFixed(7);$('locErr').classList.add('d-none');if(mk)mk.setLatLng([la,ln]);else mk=L.marker([la,ln]).addTo(m)}
+// pick() mengembalikan false bila titik berada di luar Kota Bandar Lampung (titik tidak disimpan)
+function pick(la,ln){if(!inKota(la,ln)){$('locErr').innerHTML=kotaMsg;$('locErr').classList.remove('d-none');return false}setMark(la,ln);return true}
+loadKota().then(g=>{if(!g)return;const lay=L.geoJSON(g,{style:{color:'#2563EB',weight:2,dashArray:'6 4',fillOpacity:.04},interactive:false}).addTo(m);
+ const bd=lay.getBounds();if(!$('lat').value)m.fitBounds(bd);m.setMaxBounds(bd.pad(.6));m.options.minZoom=10;
+ const a=+$('lat').value,b=+$('lng').value;if(a&&b&&!inKota(a,b)){$('lat').value='';$('lng').value='';if(mk){m.removeLayer(mk);mk=null}$('locErr').innerHTML=kotaMsg;$('locErr').classList.remove('d-none')}});
+m.on('click',e=>pick(e.latlng.lat,e.latlng.lng));
+$('gps').onclick=()=>{const b=$('gps'),o=b.innerHTML;if(!navigator.geolocation){alert('Browser tidak mendukung GPS. Pilih lokasi di peta.');return}
+ b.disabled=true;b.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span>Mencari...';
+ navigator.geolocation.getCurrentPosition(p=>{if(pick(p.coords.latitude,p.coords.longitude))m.setView([p.coords.latitude,p.coords.longitude],16);b.disabled=false;b.innerHTML=o},()=>{alert('GPS tidak tersedia atau izin ditolak. Pilih lokasi di peta.');b.disabled=false;b.innerHTML=o},{enableHighAccuracy:true,timeout:15000})};
+const a0=$('lat').value,b0=$('lng').value;if(a0&&b0){setMark(+a0,+b0);m.setView([+a0,+b0],16)}
+fetch('/api/streets').then(r=>r.json()).then(l=>{$('jalanList').innerHTML=l.map(n=>'<option value="'+esc(n)+'">').join('')}).catch(()=>{});
+const d=$('description'),dc=$('dc');const cd=()=>dc.textContent=d.value.length;d.addEventListener('input',cd);cd();
+$('lf').addEventListener('submit',e=>{let bad=false;
+ if(!$('lat').value||!$('lng').value){$('locErr').innerHTML=defMsg;$('locErr').classList.remove('d-none');bad=true;$('map').scrollIntoView({block:'center',behavior:'smooth'})}
+ if(!document.querySelector('input[name=level]:checked')){$('lvErr').classList.remove('d-none');bad=true}
+ if(bad)e.preventDefault()},true);</script>
+<%- include('_foot') %>

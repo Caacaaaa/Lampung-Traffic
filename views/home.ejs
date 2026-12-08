@@ -1,0 +1,27 @@
+<%- include('_head',{title:'Beranda'}) %>
+<section class="hero mb-4"><div class="row align-items-center g-4">
+ <div class="col-lg-7"><div class="eyebrow mb-2">Smart City · Kota Bandar Lampung</div>
+  <h1 class="mb-3">Pantau, laporkan, dan analisis kemacetan kota.</h1>
+  <p class="lead mb-4">Sistem terpadu untuk memantau kondisi lalu lintas, menerima laporan masyarakat, dan mengidentifikasi titik rawan kemacetan beserta rekomendasi penanganannya.</p>
+  <div class="d-flex flex-wrap gap-2"><a href="/lapor" class="btn btn-accent btn-lg"><i class="bi bi-megaphone me-2"></i>Laporkan Kemacetan</a><a href="/peta" class="btn btn-ghost-light btn-lg"><i class="bi bi-map me-2"></i>Lihat Peta</a></div></div>
+ <div class="col-lg-5"><div class="hero-card"><div class="lab mb-2"><i class="bi bi-activity me-1"></i>Observasi petugas terakhir</div>
+  <% if (last) { %><div class="d-flex align-items-center gap-3 flex-wrap"><%- include('_badge',{k:last.klas}) %><span class="small" style="color:var(--text-on-dark)"><i class="bi bi-clock me-1"></i><%= wib(last.created_at) %> WIB</span></div>
+  <% } else { %><div style="color:var(--text-on-dark)">Belum ada data observasi.</div><% } %>
+  <hr style="border-color:rgba(255,255,255,.15)"><div class="lab mb-2">Skala Indeks Kemacetan</div>
+  <div class="scale mb-2"><span style="background:var(--c-lancar)"></span><span style="background:var(--c-ramai)"></span><span style="background:var(--c-padat)"></span><span style="background:var(--c-macet)"></span><span style="background:var(--c-sangat)"></span></div>
+  <div class="d-flex justify-content-between small" style="color:#94A3B8"><span>Lancar</span><span>Sangat Macet</span></div></div></div>
+</div></section>
+
+<section class="row g-3 mb-5" aria-label="Ringkasan data"><% [['Total Laporan',s.total,'bi-megaphone',''],['Laporan Terverifikasi',s.ver,'bi-patch-check','green'],['Observasi Petugas',s.obs,'bi-clipboard-data','navy'],['Titik Rawan Dipublikasi',s.raw,'bi-geo-alt','amber']].forEach(x=>{ %>
+ <div class="col-6 col-lg-3"><div class="card kpi"><div class="kpi-ic <%= x[3] %>"><i class="bi <%= x[2] %>"></i></div><div><div class="kpi-l"><%= x[0] %></div><div class="kpi-v"><%= x[1] %></div></div></div></div><% }) %></section>
+
+<section class="mb-5"><div class="page-head mb-3"><div><div class="eyebrow">Fungsi utama</div><h2 class="h3 mb-0">Semua yang Anda butuhkan dalam satu sistem</h2></div></div>
+ <div class="row g-3"><% [['/peta','bi-map','Peta Kemacetan','',''],['/lapor','bi-megaphone','Lapor Kemacetan','','amber'],['/status','bi-search','Cek Status Laporan','','green'],['/statistik','bi-bar-chart-line','Statistik','','navy'],['/titik-rawan','bi-geo-alt','Titik Rawan','','red'],['/rekomendasi','bi-lightbulb','Rekomendasi','','']].forEach(f=>{ %>
+  <div class="col-md-6 col-lg-4"><a class="card feat" href="<%= f[0] %>"><div class="kpi-ic <%= f[4] %>"><i class="bi <%= f[1] %>"></i></div><div><h3><%= f[2] %></h3></div></a></div><% }) %></div></section>
+
+<section class="mb-5"><div class="page-head mb-3"><div><div class="eyebrow">Cara kerja</div><h2 class="h3 mb-0">Dari laporan warga hingga rekomendasi kebijakan</h2></div></div>
+ <div class="row g-3"><% [['Warga melapor','Masyarakat mengirim laporan kemacetan beserta lokasi dan foto bukti.'],['Petugas memverifikasi','Petugas memeriksa laporan dan mencatat observasi lapangan: kecepatan, volume, dan antrean.'],['Sistem menganalisis','Indeks Kemacetan dihitung, titik rawan diidentifikasi, dan rekomendasi disusun.']].forEach((x,i)=>{ %>
+  <div class="col-md-4"><div class="card step h-100"><div class="n"><%= i+1 %></div><h3 class="h6"><%= x[0] %></h3><p class="mb-0 small text-secondary"><%= x[1] %></p></div></div><% }) %></div></section>
+
+<section class="cta-band d-flex flex-wrap align-items-center justify-content-between gap-3"><div><h2 class="h5 mb-1">Melihat kemacetan di sekitar Anda?</h2><p class="mb-0 text-secondary">Laporan Anda membantu petugas menentukan titik yang perlu ditangani.</p></div><a href="/lapor" class="btn btn-primary btn-lg">Buat Laporan<i class="bi bi-arrow-right ms-2"></i></a></section>
+<%- include('_foot') %>

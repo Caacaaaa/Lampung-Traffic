@@ -1,0 +1,62 @@
+<%- include('_head',{title:'Tentang'}) %>
+<section class="hero mb-4"><div class="row align-items-center g-4">
+ <div class="col-lg-7"><div class="eyebrow mb-2">Tentang sistem</div>
+  <h1 class="mb-2">LAMPUNG TRAFFIC</h1>
+  <p class="lead mb-4"><b>Smart Traffic Monitoring &amp; Analysis System</b> — platform pemantauan, pelaporan, dan analisis kemacetan lalu lintas di Kota Bandar Lampung untuk mendukung penerapan <i>Smart Mobility</i>.</p>
+  <div class="d-flex flex-wrap gap-2"><a href="/peta" class="btn btn-accent btn-lg"><i class="bi bi-map me-2"></i>Lihat Peta</a><a href="/lapor" class="btn btn-ghost-light btn-lg"><i class="bi bi-megaphone me-2"></i>Laporkan Kemacetan</a></div></div>
+ <div class="col-lg-5"><div class="hero-card"><div class="lab mb-3"><i class="bi bi-info-circle me-1"></i>Ringkasan sistem</div>
+  <ul class="about-facts"><li><span>Wilayah</span><b>Kota Bandar Lampung</b></li><li><span>Dimensi Smart City</span><b>Smart Mobility</b></li><li><span>Sumber data</span><b>Laporan warga &amp; observasi petugas</b></li><li><span>Pembaruan peta</span><b>Harian (WIB)</b></li><li><span>Kode pelacakan</span><b>6 digit</b></li></ul></div></div>
+</div></section>
+
+<div class="row g-4 mb-4">
+ <div class="col-lg-7"><div class="card h-100"><div class="card-h"><h2>Latar belakang</h2></div><div class="card-b">
+  <p>Kemacetan di Kota Bandar Lampung terjadi di banyak titik, tidak hanya pada satu kawasan, dan polanya berulang pada jam sibuk pagi dan sore. Penanganan yang efektif membutuhkan data yang terukur dan terkini, bukan hanya penempatan petugas atau uji coba rekayasa di satu lokasi.</p>
+  <p class="mb-0">LAMPUNG TRAFFIC dirancang sebagai prototipe sistem informasi yang menghimpun laporan masyarakat dan hasil observasi lapangan, mengolahnya menjadi Indeks Kemacetan, lalu menyajikan titik rawan dan rekomendasi penanganan secara transparan.</p></div></div></div>
+ <div class="col-lg-5"><div class="card h-100"><div class="card-h"><h2>Tujuan</h2></div><div class="card-b"><ul class="acts mb-0">
+  <li><i class="bi bi-check-circle-fill"></i><span>Menyediakan peta kondisi kemacetan harian yang mudah diakses masyarakat.</span></li>
+  <li><i class="bi bi-check-circle-fill"></i><span>Menyederhanakan pelaporan berbasis lokasi dan foto bukti.</span></li>
+  <li><i class="bi bi-check-circle-fill"></i><span>Menghitung Indeks Kemacetan dari kecepatan, volume, dan antrean.</span></li>
+  <li><i class="bi bi-check-circle-fill"></i><span>Mengidentifikasi titik rawan dan menyusun rekomendasi Smart Mobility.</span></li></ul></div></div></div>
+</div>
+
+<section class="mb-4"><div class="sec-eyebrow">Fitur</div><h2 class="h4 mb-3">Fitur utama</h2><div class="row g-3">
+ <% [['bi-map','Peta kemacetan harian','Menampilkan laporan terverifikasi, observasi, dan titik macet otomatis (merah) pada hari berjalan, dengan filter nama jalan dan tingkat kemacetan.',''],
+     ['bi-megaphone','Pelaporan berbasis lokasi','Laporan disertai titik GPS atau pilihan di peta, foto bukti, dan hanya diterima dari dalam batas Kota Bandar Lampung.','amber'],
+     ['bi-search','Cek status dengan 6 digit','Pelapor memantau proses verifikasi hanya dengan satu kode 6 digit, tanpa akun.','green'],
+     ['bi-clipboard-data','Observasi dan Indeks Kemacetan','Petugas mencatat kecepatan, volume, dan antrean; sistem menghitung indeks dan kelasnya.','navy'],
+     ['bi-geo-alt','Titik rawan dan rekomendasi','Titik rawan ditetapkan dari observasi berulang dan disetujui administrator, lengkap dengan tindakan yang disarankan.','red'],
+     ['bi-bar-chart-line','Statistik dan ekspor data','Tren laporan, distribusi kelas kemacetan, dan ekspor CSV untuk analisis lanjutan.','']].forEach(f=>{ %>
+ <div class="col-md-6 col-lg-4"><div class="card feat"><div class="kpi-ic <%= f[3] %>"><i class="bi <%= f[0] %>"></i></div><div><h3><%= f[1] %></h3><p><%= f[2] %></p></div></div></div><% }) %></div></section>
+
+<section class="mb-4"><div class="sec-eyebrow">Proses</div><h2 class="h4 mb-3">Alur kerja sistem</h2><div class="flow">
+ <% [['Warga melapor','Masyarakat mengirim laporan beserta lokasi, tingkat kemacetan, faktor penyebab, dan foto.'],['Petugas memverifikasi','Petugas memeriksa laporan. Hanya laporan terverifikasi yang tampil di peta publik.'],['Observasi dan analisis','Petugas mencatat observasi lapangan, lalu sistem menghitung Indeks Kemacetan tiap lokasi.'],['Publikasi dan rekomendasi','Administrator menyetujui titik rawan; sistem menampilkan penyebab dan tindakan penanganan.']].forEach((x,i)=>{ %>
+ <div class="card"><div class="n"><%= i+1 %></div><h3><%= x[0] %></h3><p><%= x[1] %></p></div><% }) %></div></section>
+
+<section class="mb-4">
+ <div class="card policy-card">
+  <div class="card-h">
+   <div>
+    <h2>Kebijakan data</h2>
+    <div class="sub">Ketentuan pengelolaan laporan, observasi, dan informasi lalu lintas pada peta publik.</div>
+   </div>
+   <i class="bi bi-shield-lock policy-heading-icon" aria-hidden="true"></i>
+  </div>
+  <div class="card-b">
+   <ul class="acts policy-grid mb-0">
+    <li><i class="bi bi-shield-check"></i><span>Laporan baru tidak langsung tampil; hanya laporan yang telah diverifikasi muncul di peta publik.</span></li>
+    <li><i class="bi bi-calendar-check"></i><span>Titik laporan dan observasi di peta publik hanya untuk hari berjalan (WIB); data hari sebelumnya tetap tersimpan untuk analisis petugas. Titik rawan yang sudah dipublikasikan selalu tampil.</span></li>
+    <li><i class="bi bi-broadcast"></i><span>Titik merah di peta muncul otomatis bila ada observasi petugas berstatus macet atau beberapa laporan terverifikasi macet yang berdekatan; jumlah laporan dan jendela waktunya diatur admin. Titik hilang sendiri saat tidak ada sinyal baru.</span></li>
+    <li><i class="bi bi-pin-map"></i><span>Laporan hanya dapat dikirim dari lokasi di dalam batas administrasi Kota Bandar Lampung.</span></li>
+    <li><i class="bi bi-person-lock"></i><span>Kode pelacakan 6 digit tidak memuat data pribadi, dan nama pelapor bersifat opsional.</span></li>
+    <li><i class="bi bi-patch-check"></i><span>Titik rawan berasal dari observasi berulang dan persetujuan administrator, bukan dari satu laporan.</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<div class="card mb-4"><div class="card-h"><div><h2>Metode Indeks Kemacetan (IK)</h2><div class="sub">Skor 1–5 dari kecepatan, volume kendaraan, dan panjang antrean</div></div></div><div class="card-b">
+ <div class="formula mb-3">IK = (<%= c.v %> × Sv) + (<%= c.q %> × Sq) + (<%= c.a %> × Sa)</div>
+ <div class="row g-3 mb-4"><div class="col-md-4"><div class="card kpi"><div class="kpi-ic"><i class="bi bi-speedometer2"></i></div><div><div class="kpi-l">Bobot kecepatan (Sv)</div><div class="kpi-v"><%= c.v %></div></div></div></div><div class="col-md-4"><div class="card kpi"><div class="kpi-ic navy"><i class="bi bi-car-front"></i></div><div><div class="kpi-l">Bobot volume (Sq)</div><div class="kpi-v"><%= c.q %></div></div></div></div><div class="col-md-4"><div class="card kpi"><div class="kpi-ic amber"><i class="bi bi-arrows-expand"></i></div><div><div class="kpi-l">Bobot antrean (Sa)</div><div class="kpi-v"><%= c.a %></div></div></div></div></div>
+ <div class="row g-4"><div class="col-lg-6"><h3 class="h6">Klasifikasi</h3><div class="table-wrap"><table class="table table-modern"><thead><tr><th>Rentang IK</th><th>Kelas</th></tr></thead><tbody><% [['1,00 – 1,80','Lancar'],['1,81 – 2,60','Ramai'],['2,61 – 3,40','Padat'],['3,41 – 4,20','Macet'],['4,21 – 5,00','Sangat Macet']].forEach(x=>{ %><tr><td><%= x[0] %></td><td><%- include('_badge',{k:x[1]}) %></td></tr><% }) %></tbody></table></div></div>
+  <div class="col-lg-6"><h3 class="h6">Skor komponen</h3><div class="table-wrap"><table class="table table-modern step-ik"><thead><tr><th>Skor</th><th>Kecepatan (km/jam)</th><th>Volume (kend/jam)</th><th>Antrean (m)</th></tr></thead><tbody><tr><td>1</td><td>≥ 40</td><td>&lt; 500</td><td>&lt; 50</td></tr><tr><td>2</td><td>30 – 39</td><td>500 – 999</td><td>50 – 99</td></tr><tr><td>3</td><td>20 – 29</td><td>1.000 – 1.499</td><td>100 – 199</td></tr><tr><td>4</td><td>10 – 19</td><td>1.500 – 1.999</td><td>200 – 399</td></tr><tr><td>5</td><td>&lt; 10</td><td>≥ 2.000</td><td>≥ 400</td></tr></tbody></table></div></div></div></div></div>
+<%- include('_foot') %>

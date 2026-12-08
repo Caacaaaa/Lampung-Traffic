@@ -1,0 +1,26 @@
+<%- include('p_head',{title:'Analisis'}) %>
+<div class="page-head"><div><h1>Analisis &amp; Titik Rawan</h1><p>Atur bobot Indeks Kemacetan dan batas penetapan titik rawan, lalu setujui lokasi yang akan dipublikasikan.</p></div></div>
+<div class="row g-3 mb-4"><div class="col-lg-7"><div class="card h-100"><div class="card-h"><h2>Parameter analisis</h2></div><form method="post" class="card-b needs-validation" novalidate id="pf"><div class="row g-3">
+ <div class="col-12"><div class="form-label mb-2">Bobot komponen IK</div><div class="row g-2">
+  <div class="col-4"><label class="form-label small fw-normal" for="wv">Kecepatan (Sv)</label><input id="wv" name="v" type="number" step="0.01" min="0" max="1" value="<%= c.v %>" class="form-control w" required></div>
+  <div class="col-4"><label class="form-label small fw-normal" for="wq">Volume (Sq)</label><input id="wq" name="q" type="number" step="0.01" min="0" max="1" value="<%= c.q %>" class="form-control w" required></div>
+  <div class="col-4"><label class="form-label small fw-normal" for="wa">Antrean (Sa)</label><input id="wa" name="a" type="number" step="0.01" min="0" max="1" value="<%= c.a %>" class="form-control w" required></div></div>
+  <div class="hint mt-2">Jumlah bobot: <span class="wsum ok" id="ws">1,00</span> — harus tepat 1,0. Perubahan tidak mengubah hasil lama (snapshot bobot tersimpan per observasi).</div></div>
+ <div class="col-6"><label class="form-label" for="hm">Minimum observasi</label><input id="hm" name="hotMin" type="number" min="1" step="1" value="<%= c.hotMin %>" class="form-control"><div class="hint">Observasi minimum per lokasi.</div></div>
+ <div class="col-6"><label class="form-label" for="hi">Batas IK rawan</label><input id="hi" name="hotIK" type="number" min="1" max="5" step="0.01" value="<%= c.hotIK %>" class="form-control"><div class="hint">Lokasi dengan IK rata-rata ≥ batas.</div></div>
+ <div class="col-12"><hr class="my-1"><div class="form-label mb-2">Titik macet otomatis (peta)</div></div>
+ <div class="col-6"><label class="form-label" for="am">Laporan minimum</label><input id="am" name="autoMin" type="number" min="1" step="1" value="<%= c.autoMin %>" class="form-control"><div class="hint">Laporan terverifikasi macet berdekatan (&le; 200 m) agar titik merah muncul. Satu observasi petugas ber-IK rawan sudah cukup.</div></div>
+ <div class="col-6"><label class="form-label" for="aj">Jendela waktu (jam)</label><input id="aj" name="autoJam" type="number" min="1" max="24" step="1" value="<%= c.autoJam %>" class="form-control"><div class="hint">Titik merah hilang sendiri bila tidak ada sinyal baru dalam rentang ini.</div></div>
+ <div class="col-12 d-flex justify-content-end"><button class="btn btn-primary" id="sv"><i class="bi bi-save me-1"></i>Simpan Pengaturan</button></div></div></form></div></div>
+ <div class="col-lg-5"><div class="card h-100"><div class="card-h"><h2>Rumus &amp; klasifikasi</h2></div><div class="card-b d-grid gap-3">
+  <div class="formula">IK = (<%= c.v %> × Sv) + (<%= c.q %> × Sq) + (<%= c.a %> × Sa)</div>
+  <div class="table-wrap"><table class="table table-modern"><tbody><% [['1,00 – 1,80','Lancar'],['1,81 – 2,60','Ramai'],['2,61 – 3,40','Padat'],['3,41 – 4,20','Macet'],['4,21 – 5,00','Sangat Macet']].forEach(x=>{ %><tr><td class="py-2"><%= x[0] %></td><td class="py-2"><%- include('_badge',{k:x[1]}) %></td></tr><% }) %></tbody></table></div></div></div></div></div>
+<div class="card"><div class="card-h"><div><h2>Kandidat titik rawan</h2><div class="sub">Setujui untuk menampilkan di halaman publik</div></div></div>
+ <% if(!h.length){ %><div class="empty"><i class="bi bi-geo-alt"></i><b>Belum ada lokasi yang memenuhi syarat</b>Dibutuhkan minimum observasi dan IK di atas batas rawan.</div><% } else { %>
+ <div class="table-wrap"><table class="table table-modern table-hover"><thead><tr><th>Lokasi</th><th>IK</th><th>Hasil klasifikasi</th><th class="num">Observasi</th><th class="d-none d-lg-table-cell">Faktor dominan</th><th>Publikasi</th></tr></thead><tbody><% h.forEach(x=>{ %><tr>
+  <td><b><%= x.name %></b><div class="small text-secondary"><%= x.cluster||'' %></div></td><td><span class="ik k-<%= x.klas.replace(' ','') %>"><%= x.ik %></span></td><td><%- include('_badge',{k:x.klas}) %> <%- include('_prio',{p:x.prio}) %></td><td class="num"><%= x.n %></td><td class="d-none d-lg-table-cell small"><%= x.top.slice(0,2).join(', ')||'–' %></td>
+  <td><form method="post" action="/panel/rawan/<%= x.id %>"><input type="hidden" name="pub" value="<%= x.published?0:1 %>"><button class="btn btn-sm <%= x.published?'btn-outline-warning':'btn-success' %>"><i class="bi <%= x.published?'bi-eye-slash':'bi-check2-circle' %> me-1"></i><%= x.published?'Tarik publikasi':'Setujui & publikasikan' %></button></form></td></tr><% }) %></tbody></table></div><% } %></div>
+<script>(function(){const w=[...document.querySelectorAll('.w')],ws=document.getElementById('ws'),sv=document.getElementById('sv');
+ function upd(){const t=w.reduce((s,i)=>s+(parseFloat(i.value)||0),0),ok=Math.abs(t-1)<=0.001;ws.textContent=t.toFixed(2).replace('.',',');ws.className='wsum '+(ok?'ok':'bad');sv.disabled=!ok}
+ w.forEach(i=>i.addEventListener('input',upd));upd()})();</script>
+<%- include('_foot') %>

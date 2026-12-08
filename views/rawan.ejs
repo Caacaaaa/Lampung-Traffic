@@ -1,0 +1,11 @@
+<%- include('_head',{title:'Titik Rawan'}) %>
+<div class="page-head"><div><h1>Informasi Titik Rawan</h1><p>Titik rawan ditetapkan dari observasi petugas yang berulang dan telah disetujui administrator — bukan dari satu laporan masyarakat.</p></div>
+ <% if(h.length){ %><div class="legend"><span><i style="background:#B91C1C"></i>Prioritas Tinggi ≥ 4,21</span><span><i style="background:#B45309"></i>Sedang ≥ 3,80</span><span><i style="background:#0369A1"></i>Normal</span></div><% } %></div>
+<% if(!h.length){ %><div class="card"><div class="empty"><i class="bi bi-geo-alt"></i><b>Belum ada titik rawan yang dipublikasikan</b>Titik rawan muncul setelah observasi berulang dan disetujui administrator.</div></div>
+<% } else { %><div class="row g-3"><% h.forEach((x,i)=>{ %><div class="col-md-6 col-xl-4"><article class="card hot"><div class="card-b d-flex flex-column gap-3 h-100">
+ <div class="d-flex justify-content-between align-items-start gap-2"><div class="d-flex gap-2 align-items-start"><span class="rank"><%= i+1 %></span><div><h2 class="h6 mb-0"><%= x.name %></h2><div class="small text-secondary"><i class="bi bi-geo-alt me-1"></i><%= x.cluster||'Tanpa cluster' %></div></div></div><%- include('_prio',{p:x.prio}) %></div>
+ <div class="d-flex align-items-end justify-content-between"><div><div class="kpi-l">Indeks Kemacetan (rata-rata)</div><div class="big"><%= x.ik %></div></div><div class="text-end"><%- include('_badge',{k:x.klas}) %><div class="small text-secondary mt-1"><%= x.n %> observasi</div></div></div>
+ <div class="mini"><div><b><%= Number(x.sp).toFixed(1) %></b><span>km/jam</span></div><div><b><%= Math.round(x.vo) %></b><span>kend/jam</span></div><div><b><%= Math.round(x.q) %></b><span>antrean (m)</span></div></div>
+ <% if(x.top.length){ %><div class="mt-auto"><div class="kpi-l mb-1">Faktor dominan</div><% x.top.slice(0,3).forEach(t=>{ %><span class="tag"><%= t %></span><% }) %></div><% } %>
+</div></article></div><% }) %></div><% } %>
+<%- include('_foot') %>

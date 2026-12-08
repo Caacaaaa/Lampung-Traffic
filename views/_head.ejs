@@ -1,0 +1,40 @@
+<%
+ /* Layout bersama. Mode ditentukan dari URL: /login = halaman login polos, /panel* (sudah login) = shell panel dengan sidebar, selain itu = situs publik. */
+ const isLogin = path === '/login';
+ const isPanel = !!user && path.indexOf('/panel') === 0;
+ const pageWide = (typeof wide !== 'undefined') && wide;
+ const NAV = [['/peta','Peta','bi-map'],['/lapor','Lapor','bi-megaphone'],['/status','Cek Status','bi-search'],['/statistik','Statistik','bi-bar-chart-line'],['/titik-rawan','Titik Rawan','bi-geo-alt'],['/rekomendasi','Rekomendasi','bi-lightbulb'],['/tentang','Tentang','bi-info-circle']];
+ const PNAV = [['Operasional',[['/panel','Dashboard','bi-speedometer2'],['/panel/laporan','Laporan','bi-file-earmark-text'],['/panel/observasi','Observasi','bi-clipboard-data']]]];
+ if (user && user.role === 'admin') PNAV.push(['Administrasi',[['/panel/lokasi','Lokasi','bi-pin-map'],['/panel/petugas','Akun','bi-people'],['/panel/analisis','Analisis & Titik Rawan','bi-sliders']]]);
+ const warnMsg = msg && /^(Data |Tidak|Hanya|Alasan|Jumlah|Username sudah|Akun sudah|Lokasi tidak|Terlalu)/.test(msg);
+%><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= title %> | LAMPUNG TRAFFIC</title><meta name="theme-color" content="#0F172A">
+<link rel="icon" type="image/png" sizes="128x128" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/theme.css"></head>
+<body class="<%= isLogin ? 'auth-body' : (isPanel ? '' : 'pub') %>"><a class="skip" href="#konten">Lewati ke konten</a>
+<% if (isLogin) { %><main id="konten" class="auth-wrap">
+<% } else if (isPanel) { %>
+<div class="sb-backdrop" id="sbBackdrop"></div>
+<aside class="sidebar" id="sidebar" aria-label="Navigasi panel">
+ <a class="sb-brand" href="/panel"><span class="brand-mark"><img src="/lampung-traffic-mark.png" alt="" /></span><span>LAMPUNG TRAFFIC<small class="brand-sub">PANEL <%= user.role === 'admin' ? 'ADMIN' : 'PETUGAS' %></small></span></a>
+ <% PNAV.forEach(g => { %><nav class="sb-group"><div class="sb-label"><%= g[0] %></div>
+  <% g[1].forEach(m => { const on = m[0] === '/panel' ? path === '/panel' : path.indexOf(m[0]) === 0; %><a class="sb-link <%= on ? 'active' : '' %>" href="<%= m[0] %>" <%- on ? 'aria-current="page"' : '' %>><i class="bi <%= m[2] %>"></i><%= m[1] %></a><% }) %></nav><% }) %>
+ <div class="sb-foot"><div class="sb-user"><span class="avatar"><%= (user.name || user.username).charAt(0).toUpperCase() %></span><div><b><%= user.name %></b><small><%= user.role %></small></div></div>
+  <a class="sb-link" href="/"><i class="bi bi-box-arrow-up-right"></i>Lihat situs publik</a><a class="sb-link" href="/logout"><i class="bi bi-box-arrow-right"></i>Keluar</a></div>
+</aside>
+<div class="app-main"><header class="app-top"><button class="menu-btn" type="button" data-sb-toggle aria-label="Buka menu"><i class="bi bi-list"></i></button><span class="ttl"><%= title %></span><span class="ms-auto small text-secondary d-none d-sm-inline"><i class="bi bi-person-circle me-1"></i><%= user.username %></span></header>
+<main id="konten" class="app-content">
+<% } else { %>
+<nav class="navbar navbar-expand-lg topbar" aria-label="Navigasi utama"><div class="container<%= pageWide ? '-fluid px-lg-4' : '' %>">
+ <a class="navbar-brand" href="/"><span class="brand-mark"><img src="/lampung-traffic-mark.png" alt="" /></span><span>LAMPUNG TRAFFIC<small class="brand-sub">SMART TRAFFIC MONITORING</small></span></a>
+ <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#nv" aria-controls="nv" aria-label="Buka menu"><span class="navbar-toggler-icon"></span></button>
+ <div class="offcanvas-lg offcanvas-end nav-drawer" tabindex="-1" id="nv" aria-labelledby="nvLabel"><div class="offcanvas-header"><span class="nv-title" id="nvLabel">Menu</span><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#nv" aria-label="Tutup menu"></button></div><div class="offcanvas-body"><ul class="navbar-nav me-auto ms-lg-3">
+  <% NAV.forEach(m => { %><li class="nav-item"><a class="nav-link <%= path === m[0] ? 'active' : '' %>" href="<%= m[0] %>" <%- path === m[0] ? 'aria-current="page"' : '' %>><%= m[1] %></a></li><% }) %></ul>
+  <div class="d-flex gap-2 pb-2 pb-lg-0 topbar-actions"><% if (user) { %><a class="btn btn-sm btn-primary" href="/panel"><i class="bi bi-speedometer2 me-1"></i>Panel <%= user.role %></a><a class="btn btn-sm btn-outline-secondary" href="/logout">Keluar</a><% } else { %><a class="btn btn-staff-login" href="/login"><i class="bi bi-person-lock me-2"></i><span>Portal Petugas</span></a><% } %></div></div></div></div></nav>
+<main id="konten" class="site-main"><div class="container<%= pageWide ? '-fluid px-lg-4' : '' %>">
+<% } %>
+<% if (msg) { %><div class="alert alert-<%= warnMsg ? 'warning' : 'success' %> alert-dismissible fade show" role="alert"><i class="bi <%= warnMsg ? 'bi-exclamation-triangle' : 'bi-check-circle' %>"></i><div class="flex-grow-1"><%= msg %></div><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div><% } %>
