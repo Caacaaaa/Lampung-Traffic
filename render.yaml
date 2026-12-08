@@ -1,0 +1,26 @@
+# Blueprint Render: web service Node + database PostgreSQL
+services:
+  - type: web
+    name: lampung-traffic
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lampung-traffic-db
+          property: connectionString
+databases:
+  - name: lampung-traffic-db
+    plan: free
